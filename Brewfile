@@ -58,6 +58,8 @@ cask "miniconda"
 cask "obsidian"
 # AI coding agent desktop client
 cask "opencode-desktop"
+# AI usage tracker for Cursor, Claude Code, Codex, Copilot and more
+cask "openusage"
 # Control your tools with a few keystrokes
 cask "raycast"
 # Team communication and collaboration software
