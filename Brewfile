@@ -56,6 +56,8 @@ cask "linear"
 cask "miniconda"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
+# AI coding agent desktop client
+cask "opencode-desktop"
 # Control your tools with a few keystrokes
 cask "raycast"
 # Team communication and collaboration software
