@@ -11,6 +11,17 @@ Model the code **as written**, not as intended. The bugs are in the gap between 
 
 Cite `file:line` only from a file you opened, never from truncated search output.
 
+## Orchestration
+
+For a small target, with two or fewer machines worth modelling, run every step yourself. Otherwise you orchestrate, and subagents do the legwork in two waves. When the user names models for the workers, pass them on every dispatch.
+
+1. Steps 2–3: one subagent per area (service, package, or top-level directory). Each returns its machines written out as in step 3. Merge them; a field written from two areas is one machine.
+2. You rank the merged machines. Then run steps 4–5 with one subagent per machine within the cap. Each gets that machine's write-up and returns its spec path, the checker result, and its counterexamples, classified.
+
+Keep these for yourself:
+- interactions between machines (two machines writing the same record);
+- verification. Before a finding enters the report, re-open the code for every step of its trace. For each passing spec, check that every write site has an action whose comment points at real code. A missing action is a false pass.
+
 ## 1. Scope
 
 Take the path the user gives you; with none, use the repo root. Identify where state is stored (ORM models, schemas, migrations, caches), every actor that writes it (HTTP handlers, jobs, consumers, webhooks, CLI), and how they run concurrently (workers, instances, retries).
