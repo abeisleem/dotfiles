@@ -43,7 +43,7 @@ Render each one as a transition table plus a Mermaid `stateDiagram-v2`. Rank the
 
 ## 4. Model in TLA+
 
-Model each high-risk machine as `<Name>.tla` + `<Name>.cfg`:
+Model the five highest-ranked machines, or as many as the user asks for; the report lists the rest as not modelled. Write each as `<Name>.tla` + `<Name>.cfg`:
 - One variable per piece of stored state; separate variables for in-flight messages, jobs, and retries.
 - One action per indivisible step of the code. An unguarded read-modify-write is two actions, so the checker can interleave other actors between them. Above each action, write a comment naming the function and `file:line` it models.
 - The failures the code is exposed to are actions too: crash between two writes, duplicate delivery, out-of-order callback, timeout firing after success.
