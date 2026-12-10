@@ -22,6 +22,20 @@ test("CLI arguments preserve literal text and cannot inject flags", () => {
   assert.throws(() => buildArgs("status", { query: "anything" }), /Unexpected/)
 })
 
+test("send_text mentions become repeated --mention flags and must appear in the text", () => {
+  const group = "120363000000000000@g.us"
+  const args = buildArgs("send_text", { to: group, message: "hi @15551234567 and @987654321", mentions: ["+15551234567", "987654321@lid"] })
+  assert.deepEqual(args.filter((arg) => arg.startsWith("--mention")), ["--mention=+15551234567", "--mention=987654321@lid"])
+  assert.ok(buildArgs("send_text", { to: group, message: "@15551234567", mentions: ["15551234567@s.whatsapp.net"] }).includes("--mention=15551234567@s.whatsapp.net"))
+  assert.throws(() => buildArgs("send_text", { to: group, message: "hi Alice", mentions: ["15551234567"] }), /must contain @15551234567/)
+  assert.throws(() => buildArgs("send_text", { to: group, message: "@Alice", mentions: ["Alice"] }), /not a name or group/)
+  assert.throws(() => buildArgs("send_text", { to: group, message: `@${group}`, mentions: [group] }), /not a name or group/)
+  assert.throws(() => buildArgs("send_text", { to: group, message: "x", mentions: ["--store=/bad"] }), /not a name or group/)
+  assert.throws(() => buildArgs("send_text", { to: group, message: "x", mentions: [] }), /nonempty array/)
+  assert.throws(() => buildArgs("send_text", { to: group, message: "x", mentions: "15551234567" as unknown as string[] }), /nonempty array/)
+  assert.throws(() => buildArgs("send_file", { to: group, file: "/tmp/a", mentions: ["15551234567"] }), /Unexpected/)
+})
+
 test("subprocess JSON, missing executable, bounded output, cancellation, and no send retries", async () => {
   const directory = await mkdtemp(join(tmpdir(), "wacli-plugin-test-"))
   const binary = join(directory, "mock-wacli")

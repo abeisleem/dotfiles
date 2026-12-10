@@ -15,9 +15,14 @@ await tools.whatsapp.status({})
 await tools.whatsapp.chats({ query: "Alice", limit: 10 })
 await tools.whatsapp.messages_list({ chat: "15551234567@s.whatsapp.net", limit: 20 })
 await tools.whatsapp.send_text({ to: "15551234567@s.whatsapp.net", message: "Hello" })
+await tools.whatsapp.send_text({ to: "120363000000000000@g.us", message: "@15551234567 see above", mentions: ["15551234567@s.whatsapp.net"] })
 ```
 
 Sends accept exact user/group JIDs or international phone numbers, not names.
+`send_text` takes optional `mentions` (user JIDs, LIDs or phone numbers, passed
+as wacli `--mention`). WhatsApp only renders a mention where the text contains
+`@<user part>`, so the plugin rejects mentions missing from `message`. Only
+`send text` supports mentions in wacli 0.27.0, so `send_file` captions cannot.
 Files require absolute host paths. Send errors/cancellation can leave delivery
 uncertain: inspect the conversation before deciding whether to send again.
 There are no plugin retries, pairing tools, or arbitrary command execution.

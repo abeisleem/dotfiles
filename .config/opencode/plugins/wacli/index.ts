@@ -15,7 +15,10 @@ type Input = {
   file?: string
   caption?: string
   replyTo?: string
+  mentions?: string[]
 }
+
+const mentionPattern = /^\+?([1-9]\d{5,14})$|^(\d+)@(?:s\.whatsapp\.net|lid)$/
 
 const text = (description: string) => ({ type: "string" as const, minLength: 1, description })
 const limit = { type: "integer" as const, minimum: 1, maximum: 200, description: "Maximum results (default 50)." }
@@ -59,7 +62,15 @@ const definitions = {
   },
   send_text: {
     description: "Send a WhatsApp text message once. Never automatically retry failures: delivery may have occurred. Resolve the intended recipient first.",
-    properties: { ...recipient, message: text("Literal message text (backslash escapes are not expanded).") },
+    properties: {
+      ...recipient,
+      message: text("Literal message text (backslash escapes are not expanded). Must contain @<user> for each mention, e.g. \"@15551234567\"."),
+      mentions: {
+        type: "array" as const, minItems: 1, maxItems: 1024, uniqueItems: true,
+        items: text("User JID (…@s.whatsapp.net or …@lid) or international phone number; not a group."),
+        description: "Optional users to @mention (usually in a group). WhatsApp only renders a mention where the text contains @ followed by the user part of the JID or phone number, so include that in message.",
+      },
+    },
     required: ["to", "message"], command: ["send", "text"],
   },
   send_file: {
@@ -85,6 +96,14 @@ export function buildArgs(action: Action, input: Input): string[] {
     if (value === undefined) continue
     if (key === "limit") {
       if (!Number.isInteger(value) || Number(value) < 1 || Number(value) > 200) throw new Error("limit must be an integer from 1 to 200")
+    } else if (key === "mentions") {
+      if (!Array.isArray(value) || !value.length || value.length > 1024) throw new Error("mentions must be a nonempty array of at most 1024 users")
+      for (const mention of value) {
+        const match = typeof mention === "string" ? mentionPattern.exec(mention) : null
+        if (!match) throw new Error("each mention must be a user JID (…@s.whatsapp.net or …@lid) or international phone number, not a name or group")
+        // WhatsApp renders a mention only where the text carries @<user>; without it the tag is silently invisible.
+        if (!input.message?.includes(`@${match[1] ?? match[2]}`)) throw new Error(`message must contain @${match[1] ?? match[2]} to mention ${mention}`)
+      }
     } else if (typeof value !== "string" || !value.length || value.includes("\0")) {
       throw new Error(`${key} must be a nonempty string without NUL characters`)
     }
@@ -99,6 +118,10 @@ export function buildArgs(action: Action, input: Input): string[] {
   const positional = action === "contacts_search" || action === "messages_search"
   for (const [key, value] of Object.entries(input)) {
     if (value === undefined || key === "limit" || (key === "query" && positional)) continue
+    if (key === "mentions") {
+      for (const mention of value as string[]) args.push(`--mention=${mention}`)
+      continue
+    }
     args.push(`--${key === "replyTo" ? "reply-to" : key}=${value}`)
   }
   if (positional) args.push("--", input.query!)
