@@ -20,6 +20,33 @@
   },
   "ssh_connections": [
     {
+      "host": "mac-mini",
+      "username": "abe",
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/Users/abe"
+          ]
+        },
+        {
+          "paths": [
+            "/Users/abe/repos"
+          ]
+        },
+        {
+          "paths": [
+            "/Users/abe/repos/krilos-team-ops"
+          ]
+        },
+        {
+          "paths": [
+            "/Users/abe/repos/krilos-team-ops/codebase"
+          ]
+        }
+      ]
+    },
+    {
       "host": "cortx-server",
       "username": "abe",
       "args": [
